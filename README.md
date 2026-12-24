@@ -31,6 +31,10 @@ scripts/set_site_url.py     Rewrites absolute URLs when the domain changes
   width/height set (no layout shift) and lazy loading below the fold.
   The hero image is preloaded with `fetchpriority="high"` (it is the LCP).
 - The OG image is JPG on purpose: some social scrapers still skip WebP.
+- Section URLs are clean paths (`/skills`, `/projects`, `/experience`,
+  `/education`, `/contact`; home is `/`). JS smooth-scrolls and updates the
+  address bar, `vercel.json` rewrites those paths to `index.html`, and the
+  canonical tag keeps `/` as the only indexable URL.
 
 ## Deploy
 

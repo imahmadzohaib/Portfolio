@@ -1039,3 +1039,136 @@ button.contact-btn{ border: none; cursor: pointer; font-family: inherit; }
     html{ scroll-behavior: auto; }
     *, *::before, *::after{ transition: none !important; animation: none !important; }
 }
+
+/* ============================================================
+   Responsive layout + smoother, slower hover motion
+   Fixed pixel widths caused card overflow (Skills, Education).
+   Cards now size to their grid column at every viewport.
+   ============================================================ */
+:root{
+    --ease-smooth: cubic-bezier(.22, 1, .36, 1);
+    --hover-duration: .9s;
+}
+html, body{ overflow-x: clip; }
+
+/* Slower, smoother hovers everywhere */
+.nav-item, .hire-btn, .project-btn, .social-icons, .logo-img,
+.skill-item, .skill-item-icon, .skill-icon svg, .project-item,
+.project-types-item, .education-item, .education-icon svg,
+.experience-item, .contact-btn, .menuPage-item, .read-more,
+.btn, .thumb-img, .img-container, .site-footer a{
+    transition:
+        transform var(--hover-duration) var(--ease-smooth),
+        box-shadow var(--hover-duration) var(--ease-smooth),
+        background-color var(--hover-duration) var(--ease-smooth),
+        color var(--hover-duration) var(--ease-smooth);
+}
+.menuPage{ transition: transform .65s var(--ease-smooth); }
+.main-head{ transition: background-color var(--hover-duration) var(--ease-smooth),
+    box-shadow var(--hover-duration) var(--ease-smooth); }
+
+/* Gentler lifts instead of big scale jumps */
+.hire-btn:hover, .project-btn:hover, .project-types-item:hover,
+.social-icons:hover, .logo-img:hover{ transform: translateY(-3px) scale(1.03); }
+.skill-item:hover{ transform: translateY(-6px); }
+.education-item:hover{ transform: translateY(-8px); }
+.contact-btn:hover{ transform: translateY(-3px) scale(1.02); }
+.img-container:hover{ transform: scale(1.03); }
+.project-item:hover .thumb-img{ transform: scale(1.06); }
+
+/* Nav underline that grows in */
+.nav-item{ position: relative; padding-bottom: .4rem; }
+.nav-item::after{
+    content: ""; position: absolute; left: 0; bottom: 0;
+    width: 100%; height: 2px; background: var(--hover-puple);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform var(--hover-duration) var(--ease-smooth);
+}
+.nav-item:hover::after, .nav-item:focus-visible::after{ transform: scaleX(1); }
+
+/* Header */
+.main-heading{ width: min(120rem, 100%); }
+
+/* Hero scales with the viewport */
+.hero-sec{
+    height: auto; min-height: 70rem;
+    padding: 13rem 4rem 7rem; gap: 4rem; flex-wrap: wrap;
+}
+.detail-div{ max-width: 58rem; }
+.detail-div h1{ font-size: clamp(4rem, 6vw, 6rem); line-height: 1.1; }
+.detail-div .hero-role{ font-size: clamp(2.2rem, 3vw, 3rem); }
+.img-container{
+    width: clamp(26rem, 32vw, 41rem);
+    height: clamp(26rem, 32vw, 41rem);
+    flex: none;
+}
+
+/* Section headings */
+.skill-heading, .experience-heading, .education-heading, .contact-heading{
+    padding: clamp(5rem, 8vw, 10rem) 2rem clamp(3rem, 5vw, 6rem);
+    font-size: clamp(3.2rem, 4.5vw, 4rem);
+}
+.projects{ padding: clamp(5rem, 8vw, 10rem) 0; }
+.project-heading{ font-size: clamp(3.2rem, 4.5vw, 4rem); padding: 0 2rem; }
+.project-types{ flex-wrap: wrap; padding: 4rem 2rem; gap: 1.5rem; }
+
+/* Technical Skills: fluid grid, heading can never overflow the card */
+.skill-container{
+    width: min(124rem, 92%);
+    grid-template-columns: repeat(auto-fit, minmax(min(27rem, 100%), 1fr));
+    gap: 3rem;
+}
+.skill-item{
+    width: auto; height: auto; min-height: 25rem; min-width: 0;
+    padding: 2.5rem;
+}
+.skill-icon{ align-items: center; min-width: 0; }
+.skill-icon svg{ flex: none; }
+.skill-item h3{
+    font-size: clamp(2.2rem, 2.4vw, 3rem);
+    overflow-wrap: break-word; min-width: 0;
+}
+.skill-item-icon{ width: 100%; min-width: 0; }
+.skill-item p{ overflow-wrap: break-word; }
+
+/* Experience */
+.experience-item{ width: min(90rem, 92%); height: auto; }
+
+/* Education: fluid grid, every card identical structure */
+.education-item-container{
+    width: min(124rem, 92%);
+    grid-template-columns: repeat(auto-fit, minmax(min(34rem, 100%), 1fr));
+    padding-bottom: 8rem;
+}
+.education-item{
+    width: auto; height: auto; min-height: 44rem; min-width: 0;
+    padding: 3.5rem 2.5rem; text-align: center;
+}
+.education-icon{ right: auto; }
+.education-item h3{ font-size: clamp(2.4rem, 2.6vw, 3rem); overflow-wrap: break-word; }
+.major-container{ width: min(100%, 36rem); }
+.major-container p{ text-align: center; overflow-wrap: break-word; }
+
+/* Contact */
+.contact-container{ padding-bottom: 8rem; }
+.contact-item-container{
+    width: min(110rem, 92%); margin: 0 auto;
+    flex-wrap: wrap; align-items: stretch;
+}
+.information, .contact-form{
+    width: auto; flex: 1 1 36rem; max-width: 52rem;
+}
+.contact-form{ margin-bottom: 0; }
+.information a{ overflow-wrap: anywhere; }
+
+@media (max-width: 768px){
+    .hero-sec{ padding-top: 11rem; text-align: center; }
+    .detail-div{ align-items: center; }
+    .detail-div p{ text-align: center; }
+    .icon-container{ justify-content: center; }
+    .skill-container, .education-item-container{ width: min(58rem, 92%); }
+    .experience-item{ font-size: 1.7rem; }
+    .date{ position: static; display: block; margin-top: .5rem; }
+    .experience-item .company{ margin-left: 0; }
+}
+.project-item{ width: auto; min-width: 0; }

@@ -170,3 +170,52 @@ if (contactForm) {
       `mailto:imahmadzohaib@gmail.com?subject=${subject}&body=${body}`;
   });
 }
+
+/* ============================================================
+   Clean section URLs: /skills instead of /#skills
+   Anchors stay in the HTML for crawlers and no-JS visitors.
+   With JS, navigation smooth-scrolls and the address bar shows
+   only the section name. Vercel rewrites those paths to index.html
+   (see vercel.json) and the canonical tag keeps "/" as the one
+   indexable URL, so there is no duplicate-content issue.
+   ============================================================ */
+const SECTIONS = ['home', 'skills', 'projects', 'experience', 'education', 'contact'];
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function sectionFromLocation() {
+  const path = window.location.pathname.replace(/^\/|\/$/g, '');
+  if (SECTIONS.includes(path)) return path;
+  const hash = window.location.hash.replace('#', '');
+  return SECTIONS.includes(hash) ? hash : null;
+}
+
+function scrollToSection(id, smooth) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
+}
+
+document.querySelectorAll('a[href^="#"]').forEach((link) => {
+  link.addEventListener('click', (e) => {
+    const id = link.getAttribute('href').slice(1);
+    if (!SECTIONS.includes(id)) return;
+    e.preventDefault();
+    scrollToSection(id, true);
+    history.pushState({ section: id }, '', id === 'home' ? '/' : `/${id}`);
+  });
+});
+
+window.addEventListener('popstate', () => {
+  const id = sectionFromLocation() || 'home';
+  scrollToSection(id, true);
+});
+
+/* Direct visit to /skills (or an old /#skills link): land on the section
+   and normalise the address bar to the clean path. */
+const initialSection = sectionFromLocation();
+if (initialSection && initialSection !== 'home') {
+  history.replaceState({ section: initialSection }, '', `/${initialSection}`);
+  requestAnimationFrame(() => scrollToSection(initialSection, false));
+} else if (window.location.hash) {
+  history.replaceState({ section: 'home' }, '', '/');
+}
