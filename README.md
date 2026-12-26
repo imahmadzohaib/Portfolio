@@ -23,10 +23,25 @@ References: https://vercel.com/docs/functions/runtimes/node-js and https://resen
 ## Cache-safe deployment (Version 4.1)
 Replace the repository contents with this package, preserving your Git repository.
 The design, HTML content, and UI logic are unchanged from Version 4, but the stylesheet and script have unique content-based filenames. The HTML revalidates; only fingerprinted files have immutable cache headers.
-- CSS: `src/assets/style.a99545ecedcc.css`
+- CSS: `src/assets/style.df28226b359c.css`
 - JS: `main.f65b1a35105e.js`
 After editing either file, run `python refresh-assets.py` before committing. This changes the filename to match the updated content and synchronizes the references and cache headers. Commit all files, including deletions/renames. Do not upload only index.html.
 After Vercel finishes redeploying, hard refresh once or check an incognito window.
 
 ## Version 4.2 — original visual identity
 Restores the original gray gradient, violet accents, circular portrait, black social icons and gray/lavender section backgrounds, while retaining the responsive layout, contact form and SEO. Navigation uses dark text for contrast against the lighter hero.
+
+## Version 4.3 — smoother motion
+Hover transforms use CSS ease-out, with 1 second for buttons/icons/menu, 1.1 seconds for cards/education icons, and 1.2 seconds for the portrait. Reduced-motion support is unchanged.
+
+## Version 4.4 — visible hover states
+Unconditional hover selectors avoid suppression by a preview that reports a non-fine pointer. Cards lift 10px, the portrait scales to 1.06, and buttons/icons have clearer hover transformations. Keyboard focus and press styles are included. Reduced-motion preferences still disable animation.
+
+## Version 4.5 — original portrait hover
+Uses the user-tested 1.1 scale with the shorthand transition .8s ease-out. Responsive portrait dimensions and all other content and layout stay unchanged.
+
+## Version 4.6 — apply hover durations
+Removed the broad reduced-motion override that disabled all transitions. Interactive hover transforms continue with ease-out; reduced-motion preferences still disable smooth scrolling, menu transitions, and modal entrance animation. This intentionally keeps hover motion active per the requested design.
+
+## Version 4.7 — uniform hover motion
+All hover transforms and accompanying color/shadow transitions use the tested 0.8s ease-out timing. The global reduced-motion rule no longer shuts off hover transitions; non-hover menu/entrance behavior still respects the preference.
