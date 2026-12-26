@@ -19,3 +19,14 @@ To enable direct delivery to imahmadzohaib@gmail.com:
 Never commit real API credentials. Until setup is complete, the form displays an error and offers a prefilled email-app fallback. For production, configure rate limiting or a bot challenge at the hosting layer; the function already validates inputs and includes a honeypot, but this is not comprehensive spam protection.
 
 References: https://vercel.com/docs/functions/runtimes/node-js and https://resend.com/docs/api-reference/emails/send-email
+
+## Cache-safe deployment (Version 4.1)
+Replace the repository contents with this package, preserving your Git repository.
+The design, HTML content, and UI logic are unchanged from Version 4, but the stylesheet and script have unique content-based filenames. The HTML revalidates; only fingerprinted files have immutable cache headers.
+- CSS: `src/assets/style.a99545ecedcc.css`
+- JS: `main.f65b1a35105e.js`
+After editing either file, run `python refresh-assets.py` before committing. This changes the filename to match the updated content and synchronizes the references and cache headers. Commit all files, including deletions/renames. Do not upload only index.html.
+After Vercel finishes redeploying, hard refresh once or check an incognito window.
+
+## Version 4.2 — original visual identity
+Restores the original gray gradient, violet accents, circular portrait, black social icons and gray/lavender section backgrounds, while retaining the responsive layout, contact form and SEO. Navigation uses dark text for contrast against the lighter hero.
