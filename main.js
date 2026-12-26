@@ -1,37 +1,24 @@
 const menuBtn = document.querySelector('.menu-bar');
-const menuPage=document.querySelector('.menuPage');
-const backBtn=document.querySelector('.back-btn');
-const backBtn2=document.querySelectorAll('.back-btn2');
-const mainHead=document.querySelector('.main-head');
-
-menuBtn.addEventListener('click',()=>{
-    if(menuPage){
-        menuPage.classList.toggle('open');
-    }
-})
-
-backBtn.addEventListener('click',()=>{
-    if(menuPage.classList.contains('open')){
-        menuPage.classList.toggle('open');
-    }
-
-})
-backBtn2.forEach(button => {
-    button.addEventListener('click', () => {
-        if(menuPage.classList.contains('open')){
-            menuPage.classList.remove('open'); // Use remove instead of toggle for certainty
-        }
-    });
+const menuPage = document.querySelector('.menuPage');
+const backBtn = document.querySelector('.back-btn');
+const mainHead = document.querySelector('.main-head');
+function setMenu(open, restoreFocus = false) {
+  menuPage.classList.toggle('open', open);
+  menuPage.inert = !open;
+  menuBtn.setAttribute('aria-expanded', String(open));
+  if (open) backBtn.focus();
+  else if (restoreFocus) menuBtn.focus();
+}
+menuBtn.addEventListener('click', () => setMenu(!menuPage.classList.contains('open')));
+backBtn.addEventListener('click', () => setMenu(false, true));
+menuPage.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false, true)));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menuPage.classList.contains('open')) setMenu(false, true);
 });
-
-window.addEventListener('scroll',()=>{
-    if (window.scrollY>=50) {
-        mainHead.classList.add('scrolled');
-    }else{
-        mainHead.classList.remove('scrolled');
-    }
-} );
-
+matchMedia('(max-width:760px)').addEventListener('change', event => { if (!event.matches) setMenu(false); });
+const updateHeader = () => mainHead.classList.toggle('scrolled', window.scrollY >= 20);
+window.addEventListener('scroll', updateHeader, {passive:true});
+updateHeader();
 
 /* ============================================================
    Featured Projects — data-driven cards + detail modal
@@ -160,10 +147,12 @@ if(projectGrid){
   });
 }
 
+let modalTrigger;
 function openModal(id){
   if(!projectOverlay||!projectModal) return;
   const p=PROJECTS.find(x=>x.id===id);
   if(!p) return;
+  modalTrigger = document.activeElement;
   const liveBtn=p.live
     ? `<a class="btn btn-live" href="${p.live}" target="_blank" rel="noopener">${liveIcon} Live Demo</a>`
     : `<span class="btn btn-disabled">${liveIcon} Demo coming soon</span>`;
@@ -176,27 +165,37 @@ function openModal(id){
   projectModal.innerHTML=`
     <button class="modal-close" aria-label="Close">&times;</button>
     ${hero}
-    <div class="modal-head"><h2>${p.title}</h2>${p.badge?`<span class="badge-lg">${p.badge}</span>`:''}</div>
+    <div class="modal-head"><h2 id="project-modal-title">${p.title}</h2>${p.badge?`<span class="badge-lg">${p.badge}</span>`:''}</div>
     <p class="overview">${p.overview}</p>
-    <h4>Tech Stack</h4>
+    <h3>Tech Stack</h3>
     <div class="tags">${p.tech.map(t=>`<span>${t}</span>`).join('')}</div>
-    <h4>Key Features</h4>
+    <h3>Key Features</h3>
     <ul class="feature-list">${p.features.map(f=>`<li>${f}</li>`).join('')}</ul>
     <div class="modal-actions">${codeBtn}${liveBtn}</div>`;
   projectOverlay.classList.add('open');
   document.body.style.overflow='hidden';
   projectModal.querySelector('.modal-close').addEventListener('click',closeModal);
+  projectModal.querySelector('.modal-close').focus();
 }
 
 function closeModal(){
-  if(!projectOverlay) return;
+  if(!projectOverlay || !projectOverlay.classList.contains('open')) return;
   projectOverlay.classList.remove('open');
   document.body.style.overflow='';
+  modalTrigger?.focus();
 }
 
 if(projectOverlay){
   projectOverlay.addEventListener('click',e=>{if(e.target===projectOverlay) closeModal();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape') closeModal();});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape') closeModal();
+    if(e.key==='Tab' && projectOverlay.classList.contains('open')){
+      const focusable=[...projectModal.querySelectorAll('button,a[href]')];
+      const first=focusable[0], last=focusable.at(-1);
+      if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
+    }
+  });
 }
 
 // Home navigation keeps the canonical root URL without a reload.
@@ -209,3 +208,39 @@ document.querySelectorAll('a[href="/"]').forEach(link => {
   });
 });
 if (location.hash === '#home') history.replaceState(null, '', '/');
+
+
+// Contact form: send through the server, never expose the email service key.
+const form = document.getElementById('contact-form');
+const status = document.getElementById('contact-status');
+const fallback = document.getElementById('email-fallback');
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const data = Object.fromEntries(new FormData(form));
+  const button = form.querySelector('button[type="submit"]');
+  fallback.href = 'mailto:imahmadzohaib@gmail.com?subject=' + encodeURIComponent(data.subject || 'Portfolio inquiry') +
+    '&body=' + encodeURIComponent('Name: ' + data.name + '\nEmail: ' + data.email + '\n\n' + data.message);
+  button.disabled = true;
+  button.textContent = 'Sending…';
+  status.hidden = false;
+  status.classList.remove('success');
+  status.textContent = 'Sending your message…';
+  try {
+    const response = await fetch('/api/contact', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data),
+      signal: AbortSignal.timeout(15000)
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Could not send the message.');
+    status.classList.add('success');
+    status.textContent = 'Thank you! Your message was submitted.';
+    form.reset();
+    fallback.href = 'mailto:imahmadzohaib@gmail.com';
+  } catch (error) {
+    status.textContent = 'Unable to send right now. You can open your email app below with your message already filled in.';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Send Message →';
+  }
+});

@@ -8,4 +8,14 @@ Static HTML, CSS and JavaScript. No build dependencies.
 4. Verify the homepage, /robots.txt and /sitemap.xml on the production domain. Add the site to Google Search Console and submit the sitemap. Redirect or retire the old GitHub Pages copy to avoid duplicate indexing.
 
 ## Maintenance
-Project cards are pre-rendered in index.html; modal details are in main.js. Keep both synchronized when updating projects. Contact uses an email link rather than an unconnected form. The JPEG social preview is intentional for sharing compatibility; site images are WebP. Test mobile layouts, keyboard navigation, and Lighthouse after deployment.
+Project cards are pre-rendered in index.html; modal details are in main.js. Keep both synchronized when updating projects. Contact uses a serverless email form with an email-app fallback. The JPEG social preview is intentional for sharing compatibility; site images are WebP. Test mobile layouts, keyboard navigation, and Lighthouse after deployment.
+
+## Contact form setup (Vercel)
+The form uses the native Vercel function at `/api/contact`, with no frontend dependencies.
+To enable direct delivery to imahmadzohaib@gmail.com:
+1. Create a Resend account and add/verify a sending domain, or use the testing sender within Resend's permitted test-recipient restrictions.
+2. In Vercel Project Settings → Environment Variables, set `RESEND_API_KEY` to a sending key and `CONTACT_FROM_EMAIL` to a permitted sender (for example, Portfolio <contact@your-verified-domain.com>).
+3. Redeploy and submit a test message. The recipient is fixed on the server; replies go to the visitor's email.
+Never commit real API credentials. Until setup is complete, the form displays an error and offers a prefilled email-app fallback. For production, configure rate limiting or a bot challenge at the hosting layer; the function already validates inputs and includes a honeypot, but this is not comprehensive spam protection.
+
+References: https://vercel.com/docs/functions/runtimes/node-js and https://resend.com/docs/api-reference/emails/send-email
